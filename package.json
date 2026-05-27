@@ -1,0 +1,23 @@
+{
+  "name": "playwright-yuno-admin",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bojan-ic/playwright-yuno-admin.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bojan-ic/playwright-yuno-admin/issues"
+  },
+  "homepage": "https://github.com/bojan-ic/playwright-yuno-admin#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1"
+  }
+}
