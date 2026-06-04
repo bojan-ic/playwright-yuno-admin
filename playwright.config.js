@@ -7,12 +7,13 @@ import { defineConfig, devices } from '@playwright/test';
  */
  import dotenv from 'dotenv';
  import path from 'path';
- dotenv.config({ path: path.resolve(__dirname, '.env') });
+ dotenv.config({ path: new URL('.env', import.meta.url).pathname });
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
+  globalSetup: './global-setup.js',
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
