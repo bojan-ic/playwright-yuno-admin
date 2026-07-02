@@ -15,12 +15,12 @@ async function globalSetup() {
   await page.getByLabel('Password').fill(process.env.ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'ogin' }).click();
 
-// wait for login to complete (adjust URL or selector to your app)
+  // wait for login to complete (adjust URL or selector to your app)
   await page.waitForURL('**/de/all/**', { timeout: 10000 });
   // or: await page.waitForSelector('text=Dashboard');
 
   
-// save storage from the context
+  // save storage from the context
   await context.storageState({ path: 'playwright/.auth/user.json' });
   
   await browser.close();
