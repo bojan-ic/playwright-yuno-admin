@@ -28,3 +28,14 @@ test('admin can create a new challenge', async ({ page }) => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Challenge successfully created!')).toBeVisible();
     });
+
+test('challenge cannot be created without a title', async ({ page }) => {
+    await page.goto('/de/challenges');
+    await page.getByRole('button', { name: 'Create New' }).click();
+    await page.getByLabel('Order').fill(`${Date.now()}`);
+    await page.getByRole('combobox').click();
+    await page.getByText('Mythologie').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Please input title!')).toBeVisible();
+    await expect(page).toHaveURL('/de/challenges/create');
+    });
