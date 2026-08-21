@@ -39,3 +39,24 @@ test('challenge cannot be created without a title', async ({ page }) => {
     await expect(page.getByText('Please input title!')).toBeVisible();
     await expect(page).toHaveURL('/de/challenges/create');
     });
+
+test('challenge cannot be created without an order', async ({ page }) => {
+    await page.goto('/de/challenges');
+    await page.getByRole('button', { name: 'Create New' }).click();
+    await page.getByLabel('Title').fill(`[AUTO] Challenge ${Date.now()}`);
+    await page.getByRole('combobox').click();
+    await page.getByText('Mythologie').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Please input order!')).toBeVisible();
+    await expect(page).toHaveURL('/de/challenges/create');
+    });
+
+test('challenge cannot be created without a category', async ({ page }) => {
+    await page.goto('/de/challenges');
+    await page.getByRole('button', { name: 'Create New' }).click();
+    await page.getByLabel('Title').fill(`[AUTO] Challenge ${Date.now()}`);
+    await page.getByLabel('Order').fill(`7`);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Please select a category!')).toBeVisible();
+    await expect(page).toHaveURL('/de/challenges/create');
+    });
