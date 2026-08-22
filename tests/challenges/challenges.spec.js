@@ -60,3 +60,31 @@ test('challenge cannot be created without a category', async ({ page }) => {
     await expect(page.getByText('Please select a category!')).toBeVisible();
     await expect(page).toHaveURL('/de/challenges/create');
     });
+
+test('admin can add a new level to a challenge', async ({ page }) => {
+    const challengeTitle = `[AUTO] Challenge ${Date.now()}`;
+    await page.goto('/de/challenges');
+    await page.getByRole('button', { name: 'Create New' }).click();
+    await page.getByLabel('Title').fill(challengeTitle);
+    await page.getByLabel('Order').fill(`${Date.now()}`);
+    await page.getByRole('combobox').click();
+    await page.getByText('Mythologie').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Challenge successfully created!')).toBeVisible();
+    await page.getByRole('tab', { name: 'Levels' }).click();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText('Challenge successfully created!')).toBeHidden();
+    await page.getByRole('button', { name: 'Add new level' }).click();
+    const levelDialog = page.getByRole('dialog', { name: 'Create New Level' });
+    // The drawer's Title input shares id="basic_title" with a hidden field on the
+    // Details tab, so its <label for> resolves to the wrong element and it has no
+    // accessible name. Scope to the dialog and target the id directly instead.
+    const levelTitleInput = levelDialog.locator('#basic_title');
+    await levelTitleInput.waitFor({ state: 'visible' });
+    await levelTitleInput.fill(`[AUTO] Level ${Date.now()}`);
+    await levelDialog.getByRole('textbox', { name: '* Slogan :' }).fill(`[AUTO] Slogan ${Date.now()}`);
+    await levelDialog.getByRole('spinbutton', { name: '* Knowledge Points :' }).fill('10');
+    await levelDialog.getByRole('button', { name: 'search Find' }).click();
+    await page.getByRole('img', { name: 'object_Pantheon' }).click();
+    await levelDialog.getByRole('button', { name: 'Save' }).click();
+    });
