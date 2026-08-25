@@ -107,3 +107,33 @@ test('level cannot be added without an image', async ({ challengePage, existingC
     await expect(levelDialog.getByText('Please input image!')).toBeVisible();
     await expect(levelDialog).toBeVisible();
     });
+
+test('admin can add a general question to a level', async ({ challengePage, existingLevel }) => {
+    const questionDialog = await challengePage.openAddQuestionDialog();
+    await challengePage.fillQuestionForm(questionDialog, {
+        text: `[AUTO] Question ${Date.now()}`,
+        type: 'general',
+    });
+    await challengePage.saveQuestion(questionDialog);
+    await expect(challengePage.questionCreatedMessage).toBeVisible();
+    });
+
+test('admin can add a fillInBlanc question to a level', async ({ challengePage, existingLevel }) => {
+    const questionDialog = await challengePage.openAddQuestionDialog();
+    await challengePage.fillQuestionForm(questionDialog, {
+        text: `[AUTO] The %blanc_1% is missing ${Date.now()}`,
+        type: 'fillInBlanc',
+    });
+    await challengePage.saveQuestion(questionDialog);
+    await expect(challengePage.questionCreatedMessage).toBeVisible();
+    });
+
+test('admin can add an orderItems question to a level', async ({ challengePage, existingLevel }) => {
+    const questionDialog = await challengePage.openAddQuestionDialog();
+    await challengePage.fillQuestionForm(questionDialog, {
+        text: `[AUTO] Question ${Date.now()}`,
+        type: 'orderItems',
+    });
+    await challengePage.saveQuestion(questionDialog);
+    await expect(challengePage.questionCreatedMessage).toBeVisible();
+    });

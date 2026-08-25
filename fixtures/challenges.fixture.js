@@ -14,6 +14,22 @@ export const test = base.extend({
     const levelDialog = await challengePage.openAddLevelDialog();
     await use({ ...challenge, levelDialog });
   },
+
+  // Builds on existingChallenge by creating a level through its dialog and opening the
+  // level's page (default "Questions" tab), so question tests can start directly from
+  // a ready "New" question button instead of repeating the challenge/level setup.
+  existingLevel: async ({ page, challengePage, existingChallenge }, use) => {
+    const { levelDialog } = existingChallenge;
+    const level = {
+      title: `[AUTO] Level ${Date.now()}`,
+      slogan: `[AUTO] Slogan ${Date.now()}`,
+      knowledgePoints: '10',
+    };
+    await challengePage.fillLevelForm(levelDialog, { ...level, selectImage: true });
+    await challengePage.saveLevel(levelDialog);
+    await challengePage.openLevel(level.title);
+    await use({ ...existingChallenge, ...level });
+  },
 });
 
 export { expect };

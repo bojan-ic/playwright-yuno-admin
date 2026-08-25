@@ -13,6 +13,9 @@ export class ChallengePage {
     // Details tab, so its <label for> resolves to the wrong element and it has no
     // accessible name. Scope to the dialog and target the id directly instead.
     this.levelDialog = page.getByRole('dialog', { name: 'Create New Level' });
+    this.addQuestionButton = page.getByRole('button', { name: 'New' });
+    this.questionDialog = page.getByRole('dialog', { name: 'Question' });
+    this.questionCreatedMessage = page.getByText('Question created!');
   }
 
   async goto() {
@@ -80,5 +83,40 @@ export class ChallengePage {
 
   async saveLevel(levelDialog) {
     await levelDialog.getByRole('button', { name: 'Save' }).click();
+  }
+
+  async openLevel(levelTitle) {
+    await this.page.getByRole('link', { name: levelTitle }).click();
+    await this.page.waitForLoadState('networkidle');
+  }
+
+  async openAddQuestionDialog() {
+    await this.addQuestionButton.click();
+    return this.questionDialog;
+  }
+
+  // The type field is an antd search combobox whose dropdown renders the option list
+  // twice (a visible virtualized list plus a hidden a11y clone), so clicking an option
+  // directly is unreliable. Navigate with the keyboard instead, tracking the highlighted
+  // option via aria-activedescendant until it matches the requested type.
+  async selectQuestionType(questionDialog, type) {
+    const typeCombobox = questionDialog.getByRole('combobox');
+    await typeCombobox.click();
+    for (let i = 0; i < 20; i++) {
+      const activeId = await typeCombobox.getAttribute('aria-activedescendant');
+      const activeText = activeId ? await this.page.locator(`#${activeId}`).textContent() : null;
+      if (activeText === type) break;
+      await this.page.keyboard.press('ArrowDown');
+    }
+    await this.page.keyboard.press('Enter');
+  }
+
+  async fillQuestionForm(questionDialog, { text, type } = {}) {
+    if (text !== undefined) await questionDialog.getByLabel('Text').fill(text);
+    if (type !== undefined) await this.selectQuestionType(questionDialog, type);
+  }
+
+  async saveQuestion(questionDialog) {
+    await questionDialog.getByRole('button', { name: 'Save' }).click();
   }
 }
