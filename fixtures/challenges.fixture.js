@@ -30,6 +30,44 @@ export const test = base.extend({
     await challengePage.openLevel(level.title);
     await use({ ...existingChallenge, ...level });
   },
+
+  // Builds on existingLevel by creating a fully valid (but not yet published) question:
+  // an image and all four answers filled in, one marked correct. Publishing a level
+  // requires at least one of its questions to already be published, so this is also
+  // the base fixture for publishedQuestion/publishedLevel below. Keeps the challenge's
+  // own title under challengeTitle since existingLevel's spread overwrites `title` with
+  // the level's title.
+  existingQuestion: async ({ challengePage, existingChallenge, existingLevel }, use) => {
+    const questionDialog = await challengePage.openAddQuestionDialog();
+    const question = { text: `[AUTO] Question ${Date.now()}` };
+    await challengePage.fillQuestionForm(questionDialog, { text: question.text, type: 'general', selectImage: true });
+    await challengePage.saveQuestion(questionDialog);
+    await challengePage.fillAnswers(questionDialog, [
+      { text: '[AUTO] Answer A', isCorrect: true },
+      { text: '[AUTO] Answer B' },
+      { text: '[AUTO] Answer C' },
+      { text: '[AUTO] Answer D' },
+    ]);
+    await challengePage.saveQuestion(questionDialog);
+    await challengePage.closeQuestionDialog(questionDialog);
+    await use({ ...existingLevel, challengeTitle: existingChallenge.title, questionDialog, question });
+  },
+
+  // Publishes the question from existingQuestion, so tests can start from an
+  // already-published question (e.g. to test unpublishing it, or publishing its level).
+  publishedQuestion: async ({ challengePage, existingQuestion }, use) => {
+    await challengePage.publishQuestion();
+    await use(existingQuestion);
+  },
+
+  // Navigates back to the challenge's Levels tab and publishes the level, so tests can
+  // start from an already-published level (e.g. to test unpublishing it).
+  publishedLevel: async ({ challengePage, publishedQuestion }, use) => {
+    await challengePage.goToChallenge(publishedQuestion.challengeTitle);
+    await challengePage.openLevelsTab();
+    await challengePage.publishLevel();
+    await use(publishedQuestion);
+  },
 });
 
 export { expect };

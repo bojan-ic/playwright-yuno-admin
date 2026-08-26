@@ -137,3 +137,58 @@ test('admin can add an orderItems question to a level', async ({ challengePage, 
     await challengePage.saveQuestion(questionDialog);
     await expect(challengePage.questionCreatedMessage).toBeVisible();
     });
+
+// Publishing a question requires an image even though the UI gives no indication of
+// that - a known bug. existingQuestion always attaches one for this reason.
+test('admin can publish a question', async ({ challengePage, existingQuestion }) => {
+    await challengePage.publishQuestion();
+    await expect(challengePage.questionPublishedMessage).toBeVisible();
+    });
+
+test('admin can publish a level', async ({ challengePage, publishedQuestion }) => {
+    await challengePage.goToChallenge(publishedQuestion.challengeTitle);
+    await challengePage.openLevelsTab();
+    await challengePage.publishLevel();
+    await expect(challengePage.levelPublishedMessage).toBeVisible();
+    });
+
+test('level cannot be published without questions', async ({ challengePage, existingChallenge }) => {
+    const { levelDialog } = existingChallenge;
+    await challengePage.fillLevelForm(levelDialog, {
+        title: `[AUTO] Level ${Date.now()}`,
+        slogan: `[AUTO] Slogan ${Date.now()}`,
+        knowledgePoints: '10',
+        selectImage: true,
+    });
+    await challengePage.saveLevel(levelDialog);
+    await challengePage.publishLevel();
+    await expect(challengePage.noQuestionsToPublishError).toBeVisible();
+    });
+
+test('admin can unpublish a level', async ({ challengePage, publishedLevel }) => {
+    await challengePage.unpublishLevel();
+    await expect(challengePage.levelUnpublishedMessage).toBeVisible();
+    });
+
+test('admin can delete a level', async ({ challengePage, existingChallenge }) => {
+    const { levelDialog } = existingChallenge;
+    await challengePage.fillLevelForm(levelDialog, {
+        title: `[AUTO] Level ${Date.now()}`,
+        slogan: `[AUTO] Slogan ${Date.now()}`,
+        knowledgePoints: '10',
+        selectImage: true,
+    });
+    await challengePage.saveLevel(levelDialog);
+    await challengePage.deleteLevel();
+    await expect(challengePage.levelDeletedMessage).toBeVisible();
+    });
+
+test('admin can unpublish a question', async ({ challengePage, publishedQuestion }) => {
+    await challengePage.unpublishQuestion();
+    await expect(challengePage.questionUnpublishedMessage).toBeVisible();
+    });
+
+test('admin can delete a question', async ({ challengePage, existingQuestion }) => {
+    await challengePage.deleteQuestion();
+    await expect(challengePage.questionsDeletedMessage).toBeVisible();
+    });

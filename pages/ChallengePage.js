@@ -16,6 +16,20 @@ export class ChallengePage {
     this.addQuestionButton = page.getByRole('button', { name: 'New' });
     this.questionDialog = page.getByRole('dialog', { name: 'Question' });
     this.questionCreatedMessage = page.getByText('Question created!');
+    // These buttons are reused as-is by both the level list (Levels tab) and the
+    // question list (level page) - only one of those tables is on screen at a time.
+    this.publishButton = page.getByRole('button', { name: 'Publish', exact: true });
+    this.unpublishButton = page.getByRole('button', { name: 'Unpublish', exact: true });
+    this.deleteIconButton = page.getByRole('button', { name: 'delete', exact: true });
+    this.deleteSelectedButton = page.getByRole('button', { name: 'Delete selected' });
+    this.confirmOkButton = page.getByRole('button', { name: 'OK' });
+    this.questionPublishedMessage = page.getByText('Question published!');
+    this.questionUnpublishedMessage = page.getByText('Question unpublished!');
+    this.questionsDeletedMessage = page.getByText('Questions successfully deleted.');
+    this.levelPublishedMessage = page.getByText('Challenge level successfully published');
+    this.levelUnpublishedMessage = page.getByText('Challenge level successfully unpublished');
+    this.levelDeletedMessage = page.getByText('Level deleted');
+    this.noQuestionsToPublishError = page.getByText('There are no questions defined in the quiz(at least one should be defined).');
   }
 
   async goto() {
@@ -111,12 +125,66 @@ export class ChallengePage {
     await this.page.keyboard.press('Enter');
   }
 
-  async fillQuestionForm(questionDialog, { text, type } = {}) {
+  async fillQuestionForm(questionDialog, { text, type, selectImage = false } = {}) {
     if (text !== undefined) await questionDialog.getByLabel('Text').fill(text);
     if (type !== undefined) await this.selectQuestionType(questionDialog, type);
+    if (selectImage) {
+      await questionDialog.getByRole('button', { name: 'search Find' }).click();
+      await this.page.getByRole('img', { name: 'object_Pantheon' }).click();
+    }
   }
 
   async saveQuestion(questionDialog) {
     await questionDialog.getByRole('button', { name: 'Save' }).click();
+  }
+
+  // The Answers section only renders its inputs after the question's first save,
+  // so this must run after an initial saveQuestion() call.
+  async fillAnswers(questionDialog, answers) {
+    for (let i = 0; i < answers.length; i++) {
+      const { text, isCorrect } = answers[i];
+      if (text !== undefined) await questionDialog.locator(`#answers_${i}_text`).fill(text);
+      if (isCorrect) await questionDialog.locator(`#answers_${i}_isCorrect`).click();
+    }
+  }
+
+  async closeQuestionDialog(questionDialog) {
+    await questionDialog.locator('button').filter({ hasText: 'Close' }).click();
+  }
+
+  async goToChallenge(challengeTitle) {
+    await this.page.getByRole('link', { name: challengeTitle }).click();
+    await this.page.waitForLoadState('networkidle');
+  }
+
+  async publishLevel() {
+    await this.publishButton.click();
+    await this.confirmOkButton.click();
+  }
+
+  async unpublishLevel() {
+    await this.unpublishButton.click();
+    await this.confirmOkButton.click();
+  }
+
+  async deleteLevel() {
+    await this.deleteIconButton.click();
+    await this.confirmOkButton.click();
+  }
+
+  // Unlike levels, publishing/unpublishing a question takes effect immediately,
+  // with no confirmation dialog.
+  async publishQuestion() {
+    await this.publishButton.click();
+  }
+
+  async unpublishQuestion() {
+    await this.unpublishButton.click();
+  }
+
+  async deleteQuestion() {
+    await this.page.locator('td.ant-table-cell input[type="checkbox"]').first().click();
+    await this.deleteSelectedButton.click();
+    await this.confirmOkButton.click();
   }
 }
