@@ -100,6 +100,10 @@ export class QuestPage {
     const searchInput = this.page.locator('input[placeholder="Quick search"]');
     await searchInput.fill(questTitle);
     await searchInput.press('Enter');
+    // Submitting leaves the search's own suggestion dropdown (every quest title,
+    // unfiltered) open and rendered on top of the page - it isn't tied to this view and
+    // stays visible across later navigation, intercepting clicks there. Escape closes it.
+    await searchInput.press('Escape');
     await this.page.waitForLoadState('networkidle');
     await this.openQuest(questTitle);
   }
@@ -162,12 +166,12 @@ export class QuestPage {
     await this.page.waitForLoadState('networkidle');
     // The media grid keeps re-rendering cards as thumbnails finish loading, which can
     // detach an already-located "Use" element mid-click - retry against a fresh locator.
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       try {
         await findMediaModal.getByText('Use', { exact: true }).first().click({ timeout: 5000 });
         return;
       } catch (error) {
-        if (attempt === 4) throw error;
+        if (attempt === 7) throw error;
       }
     }
   }
@@ -180,8 +184,8 @@ export class QuestPage {
     const cropDialog = this.page.getByRole('dialog', { name: 'Crop Image' });
     await cropDialog.getByRole('button', { name: 'Save' }).click();
     // Cropping re-uploads the image, which can take a while - give it more room than
-    // the default timeout.
-    await cropDialog.waitFor({ state: 'hidden', timeout: 15000 });
+    // the default timeout (observed occasionally exceeding 15s under staging load).
+    await cropDialog.waitFor({ state: 'hidden', timeout: 25000 });
   }
 
   // The Answers section only swaps its "Please save question..." placeholder for real

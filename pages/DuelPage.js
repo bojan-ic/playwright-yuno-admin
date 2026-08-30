@@ -59,12 +59,12 @@ export class DuelPage {
     await this.page.waitForLoadState('networkidle');
     // The media grid keeps re-rendering cards as thumbnails finish loading, which can
     // detach an already-located "Use" element mid-click - retry against a fresh locator.
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       try {
         await findMediaModal.getByText('Use', { exact: true }).first().click({ timeout: 5000 });
         return;
       } catch (error) {
-        if (attempt === 4) throw error;
+        if (attempt === 7) throw error;
       }
     }
   }
@@ -118,7 +118,7 @@ export class DuelPage {
     await this.page.getByRole('menuitem').filter({ hasText: /^Publish \(/ }).click();
     const modal = this.page.locator('.ant-modal:visible');
     await modal.getByRole('button', { name: 'Publish', exact: true }).click();
-    await modal.waitFor({ state: 'hidden', timeout: 15000 });
+    await modal.waitFor({ state: 'hidden', timeout: 25000 });
   }
 
   async deleteSelected() {
@@ -126,6 +126,10 @@ export class DuelPage {
     await this.page.getByRole('menuitem').filter({ hasText: /^Delete selected/ }).click();
     const modal = this.page.locator('.ant-modal:visible');
     await modal.getByRole('button', { name: 'Delete', exact: true }).click();
-    await modal.waitFor({ state: 'hidden', timeout: 15000 });
+    // Confirmed via network trace: the DELETE request itself normally resolves in
+    // ~7-8s (cleaning up the associated image asset) but has been observed taking well
+    // over 25s under staging load - give it a lot more room rather than fail on
+    // backend tail latency (the calling test also marks itself test.slow()).
+    await modal.waitFor({ state: 'hidden', timeout: 40000 });
   }
 }

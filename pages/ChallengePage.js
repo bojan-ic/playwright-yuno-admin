@@ -77,6 +77,27 @@ export class ChallengePage {
     return this.levelDialog;
   }
 
+  // Publishing requires an image, the same undocumented requirement noted on
+  // CoursePage/DuelPage/QuestPage. The "Find" button opens a "Find media" dialog nested
+  // inside the enclosing dialog; scoping by role name there is unreliable, so the last
+  // visible .ant-modal is used instead.
+  async attachImage(dialog) {
+    const findMediaModal = this.page.locator('.ant-modal:visible').last();
+    await dialog.getByRole('button', { name: 'search Find' }).click();
+    await findMediaModal.waitFor({ state: 'visible' });
+    await this.page.waitForLoadState('networkidle');
+    // The media grid keeps re-rendering cards as thumbnails finish loading, which can
+    // detach an already-located "Use" element mid-click - retry against a fresh locator.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        await findMediaModal.getByText('Use', { exact: true }).first().click({ timeout: 5000 });
+        return;
+      } catch (error) {
+        if (attempt === 7) throw error;
+      }
+    }
+  }
+
   async fillLevelForm(levelDialog, { title, slogan, knowledgePoints, selectImage = false } = {}) {
     if (title !== undefined) {
       const titleInput = levelDialog.locator('#basic_title');
@@ -90,8 +111,7 @@ export class ChallengePage {
       await levelDialog.getByRole('spinbutton', { name: '* Knowledge Points :' }).fill(knowledgePoints);
     }
     if (selectImage) {
-      await levelDialog.getByRole('button', { name: 'search Find' }).click();
-      await this.page.getByRole('img', { name: 'object_Pantheon' }).click();
+      await this.attachImage(levelDialog);
     }
   }
 
@@ -129,8 +149,7 @@ export class ChallengePage {
     if (text !== undefined) await questionDialog.getByLabel('Text').fill(text);
     if (type !== undefined) await this.selectQuestionType(questionDialog, type);
     if (selectImage) {
-      await questionDialog.getByRole('button', { name: 'search Find' }).click();
-      await this.page.getByRole('img', { name: 'object_Pantheon' }).click();
+      await this.attachImage(questionDialog);
     }
   }
 
@@ -168,8 +187,22 @@ export class ChallengePage {
   }
 
   async deleteLevel() {
-    await this.deleteIconButton.click();
-    await this.confirmOkButton.click();
+    // Called right after saveLevel(), which doesn't wait for the table to finish
+    // re-rendering the new row - clicking the icon before that settles can land on an
+    // element mid-replacement and silently fail to open the confirm modal.
+    await this.page.waitForLoadState('networkidle');
+    // Confirm the click actually opened the modal - if the icon lands on a stale
+    // element it fails silently (no error, no modal), so a fresh retry is only
+    // detectable by checking for the modal rather than the click resolving.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await this.deleteIconButton.click();
+      try {
+        await this.confirmOkButton.click({ timeout: 5000 });
+        return;
+      } catch (error) {
+        if (attempt === 2) throw error;
+      }
+    }
   }
 
   // Unlike levels, publishing/unpublishing a question takes effect immediately,

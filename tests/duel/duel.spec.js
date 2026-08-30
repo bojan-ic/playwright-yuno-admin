@@ -44,6 +44,9 @@ test('admin can publish a duel question', async ({ duelPage, existingDuelQuestio
     });
 
 test('admin can delete a duel question', async ({ duelPage, existingDuelQuestion }) => {
+    // The delete request can take well over the default timeout on staging (see
+    // DuelPage.deleteSelected) - give this test more room to avoid flaking on that alone.
+    test.slow();
     const { question } = existingDuelQuestion;
     const row = await duelPage.selectRow(question.text);
     await duelPage.deleteSelected();

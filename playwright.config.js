@@ -15,14 +15,25 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   globalSetup: './global-setup.js',
   testDir: './tests',
+  /* Several flows here are inherently slow on staging even with zero contention
+   * (e.g. delete/publish requests that wait on backend cleanup) and can run close to
+   * the default 30s timeout on their own - give every test more headroom. */
+  timeout: 45000,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  /* This suite exercises a real, shared staging backend whose latency occasionally
+   * spikes well past any fixed client-side timeout on its own (observed on delete/
+   * crop/media-attach requests) regardless of test correctness - one local retry
+   * absorbs that without masking a deterministic failure, which would fail again. */
+  retries: process.env.CI ? 2 : 1,
+  /* This suite drives a real staging admin panel (animations, network calls, media
+   * uploads) rather than a mocked backend - the default worker count (half the local
+   * CPU cores) runs enough concurrent Chromium instances to starve those interactions
+   * of CPU/network and tip already-borderline tests over their timeout. Cap it lower
+   * locally; CI already runs serially. */
+  workers: process.env.CI ? 1 : 3,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

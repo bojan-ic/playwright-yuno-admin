@@ -176,12 +176,12 @@ export class CoursePage {
     await this.page.waitForLoadState('networkidle');
     // The media grid keeps re-rendering cards as thumbnails finish loading, which can
     // detach an already-located "Use" element mid-click - retry against a fresh locator.
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       try {
         await findMediaModal.getByText('Use', { exact: true }).first().click({ timeout: 5000 });
         return;
       } catch (error) {
-        if (attempt === 4) throw error;
+        if (attempt === 7) throw error;
       }
     }
   }
@@ -263,9 +263,20 @@ export class CoursePage {
     await this.playlistPublishedMessage.waitFor({ state: 'visible', timeout: 15000 });
   }
 
+  // Called right after openPlaylist(), whose table can still be settling from the
+  // navigation - clicking the button before that finishes can land on an element mid-
+  // replacement and silently fail to open the dialog, so confirm it actually opened
+  // and retry otherwise rather than returning a dialog locator that will never resolve.
   async openAddStoryDialog() {
-    await this.addStoryButton.click();
-    return this.newStoryDialog;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await this.addStoryButton.click();
+      try {
+        await this.newStoryDialog.waitFor({ state: 'visible', timeout: 5000 });
+        return this.newStoryDialog;
+      } catch (error) {
+        if (attempt === 2) throw error;
+      }
+    }
   }
 
   // Call this AFTER attachStoryImage()/attachStoryAudio(), not before - the same class
