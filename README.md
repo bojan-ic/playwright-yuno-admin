@@ -55,7 +55,9 @@ Each section of the application has its own page object (ChallengePage, DuelPage
 
 ## Continuous Integration
 
-The test suite is integrated with GitHub Actions and runs automatically on pushes and pull requests to the main and master branches, providing repeatable regression checks in CI in addition to local execution.
+The test suite was integrated with GitHub Actions and ran automatically on pushes and pull requests to the main and master branches, providing repeatable regression checks in CI in addition to local execution.
+
+The workflow is retained in this portfolio repository with manual triggering, as automated execution depends on access to the company's private staging environment and credentials that are not available outside the original company repository.
 
 ## Testing Challenges & App Behavior
 
