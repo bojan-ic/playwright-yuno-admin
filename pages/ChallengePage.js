@@ -21,7 +21,10 @@ export class ChallengePage {
     this.publishButton = page.getByRole('button', { name: 'Publish', exact: true });
     this.unpublishButton = page.getByRole('button', { name: 'Unpublish', exact: true });
     this.deleteIconButton = page.getByRole('button', { name: 'delete', exact: true });
-    this.deleteSelectedButton = page.getByRole('button', { name: 'Delete selected' });
+    // The row-selection toolbar no longer exposes a standalone "Delete selected" button -
+    // it's now a menu item inside the "Actions" dropdown.
+    this.actionsButton = page.getByRole('button', { name: 'Actions' });
+    this.deleteSelectedMenuItem = page.getByRole('menuitem', { name: 'Delete selected' });
     this.confirmOkButton = page.getByRole('button', { name: 'OK' });
     this.questionPublishedMessage = page.getByText('Question published!');
     this.questionUnpublishedMessage = page.getByText('Question unpublished!');
@@ -217,7 +220,8 @@ export class ChallengePage {
 
   async deleteQuestion() {
     await this.page.locator('td.ant-table-cell input[type="checkbox"]').first().click();
-    await this.deleteSelectedButton.click();
+    await this.actionsButton.click();
+    await this.deleteSelectedMenuItem.click();
     await this.confirmOkButton.click();
   }
 }
