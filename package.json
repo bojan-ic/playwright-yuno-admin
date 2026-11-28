@@ -10,16 +10,16 @@
 },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gaiali-dev/e2e-admin.git"
+    "url": "git+https://github.com/bojan-ic/playwright-yuno-admin.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/gaiali-dev/e2e-admin/issues"
+    "url": "https://github.com/bojan-ic/playwright-yuno-admin/issues"
   },
-  "homepage": "https://github.com/gaiali-dev/e2e-admin#readme",
+  "homepage": "https://github.com/bojan-ic/playwright-yuno-admin#readme",
   "devDependencies": {
     "@playwright/test": "^1.60.0",
     "@types/node": "^25.9.1"

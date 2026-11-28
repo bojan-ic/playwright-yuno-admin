@@ -81,7 +81,9 @@ Most of the suite was implemented hands-on, with Claude used as a coding assista
     npx playwright install
     npx playwright test
 
-A .env file with staging credentials is required:
+Copy `.env.example` to `.env` and fill in the staging credentials:
+
+    cp .env.example .env
 
     BASE_URL=
     ADMIN_EMAIL=
