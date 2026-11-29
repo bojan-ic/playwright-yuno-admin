@@ -7,3 +7,7 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 .env
+
+# API discovery (raw recordings must never be committed)
+discovery/
+*.har
