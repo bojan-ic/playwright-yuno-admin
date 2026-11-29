@@ -85,6 +85,4 @@ Copy `.env.example` to `.env` and fill in the staging credentials:
 
     cp .env.example .env
 
-    BASE_URL=
-    ADMIN_EMAIL=
-    ADMIN_PASSWORD=
+The file defines `BASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
