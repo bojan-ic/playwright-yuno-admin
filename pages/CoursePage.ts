@@ -1,5 +1,60 @@
+import type { Page, Locator } from '@playwright/test';
+import type { AnswerData } from '../utils/types.js';
+
+// Fields of the course form. All are optional, so a test can fill only some.
+export interface CourseFormData {
+  title?: string;
+  order?: string;
+  category?: string;
+}
+
+export interface PlaylistFormData {
+  title?: string;
+  description?: string;
+}
+
+export interface StoryFormData {
+  title?: string;
+  slogan?: string;
+  duration?: string;
+}
+
+export interface CourseQuestionFormData {
+  text?: string;
+  type?: string;
+}
+
 export class CoursePage {
-  constructor(page) {
+  page: Page;
+  createNewButton: Locator;
+  titleInput: Locator;
+  orderInput: Locator;
+  categoryCombobox: Locator;
+  createButton: Locator;
+  saveButton: Locator;
+  courseCreatedMessage: Locator;
+  coursesPublishedMessage: Locator;
+  searchInput: Locator;
+  actionsButton: Locator;
+  playlistsTab: Locator;
+  addPlaylistButton: Locator;
+  newPlaylistDialog: Locator;
+  playlistOverviewTab: Locator;
+  playlistDetailsTab: Locator;
+  storyQuizzesTab: Locator;
+  playlistQuizTab: Locator;
+  addStoryButton: Locator;
+  newStoryDialog: Locator;
+  newQuestionButton: Locator;
+  storyQuizQuestionDialog: Locator;
+  playlistQuizQuestionDialog: Locator;
+  questionCreatedMessage: Locator;
+  storiesPublishedMessage: Locator;
+  storyQuizQuestionsPublishedMessage: Locator;
+  playlistQuizQuestionPublishedMessage: Locator;
+  playlistPublishedMessage: Locator;
+
+  constructor(page: Page) {
     this.page = page;
     this.createNewButton = page.getByRole('button', { name: 'Create New' });
     this.titleInput = page.getByRole('textbox', { name: '* Title :' });
@@ -47,7 +102,7 @@ export class CoursePage {
   // its exact label avoids both the hidden-clone mismatch and picking a superstring
   // option. The option list keeps re-rendering while open, which can detach an
   // already-located option mid-click, so re-open the dropdown and re-locate on retry.
-  async selectDropdownOption(comboLocator, optionText) {
+  async selectDropdownOption(comboLocator: Locator, optionText: string) {
     const option = this.page.locator('.ant-select-item-option:visible').filter({ hasText: new RegExp(`^${optionText}$`) });
     for (let attempt = 0; attempt < 5; attempt++) {
       await comboLocator.click();
@@ -65,13 +120,13 @@ export class CoursePage {
   // it was already filled in - the same quirk documented on QuestPage.createQuest.
   // Selecting category first takes long enough (its own retry loop) to land after that
   // reset settles.
-  async fillCourseForm({ title, order, category } = {}) {
+  async fillCourseForm({ title, order, category }: CourseFormData = {}) {
     if (category !== undefined) await this.selectDropdownOption(this.categoryCombobox, category);
     if (title !== undefined) await this.titleInput.fill(title);
     if (order !== undefined) await this.orderInput.fill(order);
   }
 
-  async createCourse({ title, order, category = 'Mythologie' } = {}) {
+  async createCourse({ title, order, category = 'Mythologie' }: CourseFormData = {}) {
     const course = {
       title: title ?? `[AUTO] Course ${Date.now()}`,
       order: order ?? `${Date.now()}`,
@@ -94,18 +149,18 @@ export class CoursePage {
   // so a freshly created course is not guaranteed to be on the first page - the same
   // reasoning as QuestPage.openQuestFromOverview. Publishing happens right on this list
   // (select row -> Actions), so unlike QuestPage this doesn't navigate into the course.
-  async searchCourse(courseTitle) {
+  async searchCourse(courseTitle: string) {
     await this.goto();
     await this.searchInput.fill(courseTitle);
     await this.searchInput.press('Enter');
     await this.page.waitForLoadState('networkidle');
   }
 
-  getRow(text) {
+  getRow(text: string) {
     return this.page.locator('tr', { hasText: text });
   }
 
-  async selectRow(text) {
+  async selectRow(text: string) {
     const row = this.getRow(text);
     await row.locator('input[type="checkbox"]').click();
     return row;
@@ -154,7 +209,7 @@ export class CoursePage {
   // QuestPage.createQuest, but triggered by the image step here instead of a category
   // select). Refilling until Title has actually stuck, right up to the point Save is
   // clicked, is the only reliable way to land after that reset.
-  async fillPlaylistForm(dialog, { title, description } = {}) {
+  async fillPlaylistForm(dialog: Locator, { title, description }: PlaylistFormData = {}) {
     const titleInput = dialog.locator('#basic_title').first();
     for (let attempt = 0; attempt < 8; attempt++) {
       if (title !== undefined) await titleInput.fill(title);
@@ -169,7 +224,7 @@ export class CoursePage {
   // the last visible .ant-modal is used instead. `target` defaults to the whole dialog
   // (a single Find button, e.g. playlist/quiz question images) but can be narrowed to
   // one field via fieldByLabel() when a dialog has several (e.g. a story's images).
-  async attachImage(dialog, target = dialog) {
+  async attachImage(dialog: Locator, target: Locator = dialog) {
     const findMediaModal = this.page.locator('.ant-modal:visible').last();
     await target.getByRole('button', { name: 'search Find' }).first().click();
     await findMediaModal.waitFor({ state: 'visible' });
@@ -192,20 +247,20 @@ export class CoursePage {
   // label carries the field's title attribute picks out the right one regardless of
   // field order. Playwright requires the `has` locator to be page-rooted rather than
   // scoped to `dialog`, or the filter silently matches nothing.
-  fieldByLabel(dialog, label) {
+  fieldByLabel(dialog: Locator, label: string) {
     return dialog.locator('.ant-form-item').filter({ has: this.page.locator(`label[title="${label}"]`) });
   }
 
   // Publishing a story requires an Original Image and an Audio file, neither of which
   // is marked required on the form (the API rejects publish otherwise with
   // story.imageNotFound / story.audioNotFound).
-  async attachStoryImage(dialog) {
+  async attachStoryImage(dialog: Locator) {
     await this.attachImage(dialog, this.fieldByLabel(dialog, 'Original Image'));
   }
 
   // The audio picker is a plain list of existing audio files (no "Use" button) -
   // clicking a row attaches it directly and closes the modal.
-  async attachStoryAudio(dialog) {
+  async attachStoryAudio(dialog: Locator) {
     const field = this.fieldByLabel(dialog, 'Audio');
     const findMediaModal = this.page.locator('.ant-modal:visible').last();
     await field.getByRole('button', { name: 'search Find' }).click();
@@ -214,13 +269,13 @@ export class CoursePage {
     await findMediaModal.locator('li.ant-list-item').first().click();
   }
 
-  async savePlaylist(dialog) {
+  async savePlaylist(dialog: Locator) {
     await dialog.getByRole('button', { name: 'Save' }).click();
     await dialog.waitFor({ state: 'hidden', timeout: 15000 });
   }
 
   // Used from the Playlists tab table (e.g. right after creating one).
-  async openPlaylist(playlistTitle) {
+  async openPlaylist(playlistTitle: string) {
     await this.page.getByRole('link', { name: playlistTitle }).click();
     await this.page.waitForLoadState('networkidle');
   }
@@ -283,7 +338,7 @@ export class CoursePage {
   // of quirk as CoursePage.fillPlaylistForm, where selecting a media file re-renders
   // the form once the request resolves and can wipe out fields already filled in.
   // Refilling until Title has actually stuck is the only reliable way to land after it.
-  async fillStoryForm(dialog, { title, slogan, duration } = {}) {
+  async fillStoryForm(dialog: Locator, { title, slogan, duration }: StoryFormData = {}) {
     const titleInput = dialog.getByRole('textbox', { name: '* Title :' });
     for (let attempt = 0; attempt < 8; attempt++) {
       if (title !== undefined) await titleInput.fill(title);
@@ -293,7 +348,7 @@ export class CoursePage {
     }
   }
 
-  async saveStory(dialog) {
+  async saveStory(dialog: Locator) {
     await dialog.getByRole('button', { name: 'Save' }).click();
     await dialog.waitFor({ state: 'hidden', timeout: 15000 });
   }
@@ -301,7 +356,7 @@ export class CoursePage {
   // Stories are published from the playlist's Overview tab, the same
   // select-row-then-Actions-menu pattern as ChallengePage levels/QuestPage learning
   // blocks, but with a confirmation modal like Course/Playlist.
-  async publishStory(storyTitle) {
+  async publishStory(storyTitle: string) {
     await this.openPlaylistOverviewTab();
     await this.selectRow(storyTitle);
     await this.openActionsMenu();
@@ -327,7 +382,7 @@ export class CoursePage {
   // file re-renders the form once the request resolves and can wipe out Text if it was
   // already filled in. Refilling until Text has actually stuck is the only reliable way
   // to land after that reset.
-  async fillQuestionForm(dialog, { text, type } = {}) {
+  async fillQuestionForm(dialog: Locator, { text, type }: CourseQuestionFormData = {}) {
     const textInput = dialog.getByRole('textbox', { name: '* Text :' });
     for (let attempt = 0; attempt < 8; attempt++) {
       if (text !== undefined) await textInput.fill(text);
@@ -336,17 +391,17 @@ export class CoursePage {
     }
   }
 
-  async saveQuestion(dialog) {
+  async saveQuestion(dialog: Locator) {
     await dialog.getByRole('button', { name: 'Save' }).click();
   }
 
   // The Answers section only swaps its placeholder for real inputs once the first
   // save request actually completes - the same quirk documented on QuestPage/DuelPage.
-  async waitForAnswersReady(dialog) {
+  async waitForAnswersReady(dialog: Locator) {
     await dialog.locator('#answers_0_text').waitFor({ state: 'visible' });
   }
 
-  async fillAnswers(dialog, answers) {
+  async fillAnswers(dialog: Locator, answers: AnswerData[]) {
     for (let i = 0; i < answers.length; i++) {
       const { text, isCorrect } = answers[i];
       if (text !== undefined) await dialog.locator(`#answers_${i}_text`).fill(text);
@@ -356,7 +411,7 @@ export class CoursePage {
 
   // Occasionally the first click on Close is swallowed while the dialog is still
   // settling from the preceding save, leaving it open - retry until it actually closes.
-  async closeQuestionDialog(dialog) {
+  async closeQuestionDialog(dialog: Locator) {
     const closeButton = dialog.locator('button').filter({ hasText: 'Close' });
     for (let attempt = 0; attempt < 3; attempt++) {
       await closeButton.click();
@@ -372,7 +427,7 @@ export class CoursePage {
   // Publishing a story quiz question requires an image, the same undocumented
   // requirement noted on ChallengePage/DuelPage/QuestPage (error otherwise: "Quiz
   // question needs image to be published.").
-  async publishStoryQuizQuestion(questionText) {
+  async publishStoryQuizQuestion(questionText: string) {
     await this.selectRow(questionText);
     await this.openActionsMenu();
     await this.page.getByRole('menuitem').filter({ hasText: /^Publish selected/ }).click();
@@ -385,7 +440,7 @@ export class CoursePage {
   // Unlike every other publish action on this page, a playlist quiz question is
   // published directly from its row's own "Publish" button - no selection, no Actions
   // menu, no confirmation modal.
-  async publishPlaylistQuizQuestion(questionText) {
+  async publishPlaylistQuizQuestion(questionText: string) {
     await this.getRow(questionText).getByRole('button', { name: 'Publish' }).click();
     await this.playlistQuizQuestionPublishedMessage.waitFor({ state: 'visible', timeout: 15000 });
   }
