@@ -6,4 +6,3 @@
 - Max 3 Playwright workers. The suite runs against a live shared staging, so do not stress it.
 - Report test results only after two consecutive full runs, with exact passed/failed counts.
 - Never rewrite git history without asking me first.
-- Order of work: 1) sensitive-data cleanup (done), 2) baseline run, 3) API tests, 4) TypeScript migration last.
