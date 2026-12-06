@@ -75,7 +75,7 @@ The following behaviors were identified during automation and required special h
 ## Known Limitations
 
 - The global teardown only removes leftover `[AUTO]` duel questions. Challenges, quests, courses, playlists and stories are not cleaned up, because the admin UI has no delete action for them and cleaning them up would require backend access.
-- The suite runs against a shared staging environment and has occasional timeouts, so a full run typically passes 45-46 of 48 tests.
+- The suite runs against a shared staging environment and has occasional timeouts, so a full run typically passes 46-48 of 48 tests.
 
 ## AI-Assisted Development
 

@@ -1,5 +1,5 @@
 # Project rules
-- Repo: bojan-ic/playwright-yuno-admin (Playwright E2E, JavaScript, Yuno admin panel). Remote "personal" is the only valid remote for routine work. Never push to "origin" unless I explicitly ask.
+- Repo: bojan-ic/playwright-yuno-admin (Playwright E2E, TypeScript, Yuno admin panel). Remote "personal" is the only valid remote for routine work. Never push to "origin" unless I explicitly ask.
 - Direct commits on main are fine, one commit per task, push with: git push personal main
 - git user.email must be faradej81@gmail.com
 - Never print, log or stage anything from .env. Never commit playwright/.auth/, test-results/, playwright-report/.
