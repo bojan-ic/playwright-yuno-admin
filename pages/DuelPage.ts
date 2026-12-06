@@ -1,5 +1,24 @@
+import type { Page, Locator } from '@playwright/test';
+import type { AnswerData } from '../utils/types.js';
+
+// Fields of the duel question form. All are optional, so a test can fill only some.
+export interface DuelQuestionFormData {
+  text?: string;
+  type?: string;
+  category?: string;
+}
+
 export class DuelPage {
-  constructor(page) {
+  page: Page;
+  newQuestionButton: Locator;
+  actionsButton: Locator;
+  questionDialog: Locator;
+  questionCreatedMessage: Locator;
+  questionsPublishedMessage: Locator;
+  questionsDeletedMessage: Locator;
+  categoryRequiredError: Locator;
+
+  constructor(page: Page) {
     this.page = page;
     this.newQuestionButton = page.getByRole('button', { name: 'New duel question' });
     this.actionsButton = page.getByRole('button', { name: 'Actions' });
@@ -24,19 +43,19 @@ export class DuelPage {
   // text is the option's GUID, not its label) - the same quirk documented in
   // ChallengePage. Filtering the visible clone by its exact label avoids both the
   // hidden-clone mismatch and picking a superstring option (e.g. "pairsImageText").
-  async selectDropdownOption(comboLocator, optionText) {
+  async selectDropdownOption(comboLocator: Locator, optionText: string) {
     await comboLocator.click();
     const option = this.page.locator('.ant-select-item-option:visible').filter({ hasText: new RegExp(`^${optionText}$`) });
     await option.first().click();
   }
 
-  async fillQuestionForm(questionDialog, { text, type, category } = {}) {
+  async fillQuestionForm(questionDialog: Locator, { text, type, category }: DuelQuestionFormData = {}) {
     if (text !== undefined) await questionDialog.getByLabel('Text').fill(text);
     if (type !== undefined) await this.selectDropdownOption(questionDialog.locator('#questionForm_type'), type);
     if (category !== undefined) await this.selectDropdownOption(questionDialog.locator('#questionForm_categoryId'), category);
   }
 
-  async save(questionDialog) {
+  async save(questionDialog: Locator) {
     await questionDialog.getByRole('button', { name: 'Save' }).click();
   }
 
@@ -44,7 +63,7 @@ export class DuelPage {
   // inputs once the save request actually completes - waiting for the Save button click
   // to resolve is not enough, so callers that need the answer fields (attachImage,
   // fillAnswers) must wait on this after the first save().
-  async waitForAnswersReady(questionDialog) {
+  async waitForAnswersReady(questionDialog: Locator) {
     await questionDialog.locator('#answers_0_text').waitFor({ state: 'visible' });
   }
 
@@ -52,7 +71,7 @@ export class DuelPage {
   // undocumented requirement noted on ChallengePage). The "Find" button opens a
   // "Find media" dialog nested inside the "Duel Question" dialog; scoping by role
   // name there is unreliable, so the last visible .ant-modal is used instead.
-  async attachImage(questionDialog) {
+  async attachImage(questionDialog: Locator) {
     const findMediaModal = this.page.locator('.ant-modal:visible').last();
     await questionDialog.getByRole('button', { name: 'search Find' }).click();
     await findMediaModal.waitFor({ state: 'visible' });
@@ -71,7 +90,7 @@ export class DuelPage {
 
   // The Answers section only renders its four inputs after the question's first save,
   // so this must run after an initial save() call.
-  async fillAnswers(questionDialog, answers) {
+  async fillAnswers(questionDialog: Locator, answers: AnswerData[]) {
     for (let i = 0; i < answers.length; i++) {
       const { text, isCorrect } = answers[i];
       if (text !== undefined) await questionDialog.locator(`#answers_${i}_text`).fill(text);
@@ -81,7 +100,7 @@ export class DuelPage {
 
   // Occasionally the first click on Close is swallowed while the dialog is still
   // settling from the preceding save, leaving it open - retry until it actually closes.
-  async closeQuestionDialog(questionDialog) {
+  async closeQuestionDialog(questionDialog: Locator) {
     const closeButton = questionDialog.locator('button').filter({ hasText: 'Close' });
     for (let attempt = 0; attempt < 3; attempt++) {
       await closeButton.click();
@@ -94,11 +113,11 @@ export class DuelPage {
     }
   }
 
-  getRow(questionText) {
+  getRow(questionText: string) {
     return this.page.locator('tr', { hasText: questionText });
   }
 
-  async selectRow(questionText) {
+  async selectRow(questionText: string) {
     const row = this.getRow(questionText);
     await row.locator('input[type="checkbox"]').click();
     return row;
@@ -136,9 +155,9 @@ export class DuelPage {
   // Teardown for [AUTO] data: deletes every question on the list whose text carries the
   // [AUTO] marker, one page of the list per pass (rows are only selectable on the
   // current page), until none are left. Only meant to run once the whole suite is done
-  // (see global-teardown.js) - deleting by marker mid-run would remove questions that
+  // (see global-teardown.ts) - deleting by marker mid-run would remove questions that
   // parallel tests are still using. Returns how many rows it deleted.
-  async deleteAllAutoQuestions({ maxPasses = 20 } = {}) {
+  async deleteAllAutoQuestions({ maxPasses = 20 }: { maxPasses?: number } = {}) {
     let deleted = 0;
     for (let pass = 0; pass < maxPasses; pass++) {
       await this.goto();
