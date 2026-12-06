@@ -1,5 +1,42 @@
+import type { Page, Locator } from '@playwright/test';
+import type { AnswerData } from '../utils/types.js';
+
+// Fields of the quest form. All are optional, so a test can fill only some.
+export interface QuestFormData {
+  title?: string;
+  category?: string;
+}
+
+export interface LearningBlockFormData {
+  title?: string;
+}
+
+export interface QuestQuestionFormData {
+  text?: string;
+  type?: string;
+}
+
 export class QuestPage {
-  constructor(page) {
+  page: Page;
+  createNewButton: Locator;
+  questDialog: Locator;
+  questCreatedMessage: Locator;
+  learningBlocksTab: Locator;
+  addLearningBlockButton: Locator;
+  learningBlockDialog: Locator;
+  learningBlockCreatedMessage: Locator;
+  newQuestionButton: Locator;
+  questionDialog: Locator;
+  questionCreatedMessage: Locator;
+  actionsButton: Locator;
+  questionsPublishedMessage: Locator;
+  questionsUnpublishedMessage: Locator;
+  questionsDeletedMessage: Locator;
+  learningBlocksPublishedMessage: Locator;
+  learningBlocksUnpublishedMessage: Locator;
+  learningBlocksDeletedMessage: Locator;
+
+  constructor(page: Page) {
     this.page = page;
     this.createNewButton = page.getByRole('button', { name: 'Create New' });
     this.questDialog = page.getByRole('dialog', { name: 'Create New Quest' });
@@ -42,7 +79,7 @@ export class QuestPage {
   // label and clicking is the only option. The option list keeps re-rendering while
   // open though, which can detach an already-located option mid-click, so re-open the
   // dropdown and re-locate on each retry rather than reusing a stale locator.
-  async selectDropdownOption(comboLocator, optionText) {
+  async selectDropdownOption(comboLocator: Locator, optionText: string) {
     const option = this.page.locator('.ant-select-item-option:visible').filter({ hasText: new RegExp(`^${optionText}$`) });
     for (let attempt = 0; attempt < 5; attempt++) {
       await comboLocator.click();
@@ -59,16 +96,16 @@ export class QuestPage {
   // API calls (categories, courses, quest-categories) that finish by re-rendering the
   // form, which wipes out anything already typed into Title - selecting Category first
   // takes long enough (its own retry loop) to land after that reset settles.
-  async fillQuestForm(questDialog, { title, category } = {}) {
+  async fillQuestForm(questDialog: Locator, { title, category }: QuestFormData = {}) {
     if (category !== undefined) await this.selectDropdownOption(questDialog.locator('#questForm_categoryId'), category);
     if (title !== undefined) await questDialog.locator('#questForm_title').fill(title);
   }
 
-  async save(dialog) {
+  async save(dialog: Locator) {
     await dialog.getByRole('button', { name: 'Save' }).click();
   }
 
-  async createQuest({ title, category = 'Geschichte' } = {}) {
+  async createQuest({ title, category = 'Geschichte' }: QuestFormData = {}) {
     // Quests all share one overview list regardless of who created them, so a bare
     // Date.now() title can collide across parallel workers landing in the same
     // millisecond (unlike learning block/question titles, which only ever need to be
@@ -96,7 +133,7 @@ export class QuestPage {
   // shared across every quest ever created on staging, so a freshly created quest is
   // not guaranteed to be on the first page (or rendered yet) by the time this runs,
   // especially under parallel test execution.
-  async openQuestFromOverview(questTitle) {
+  async openQuestFromOverview(questTitle: string) {
     const searchInput = this.page.locator('input[placeholder="Quick search"]');
     await searchInput.fill(questTitle);
     await searchInput.press('Enter');
@@ -111,7 +148,7 @@ export class QuestPage {
   // Used to navigate back to a quest from one of its own subpages (e.g. a learning
   // block's question list) via its breadcrumb link, which is always present regardless
   // of the overview list's pagination.
-  async openQuest(questTitle) {
+  async openQuest(questTitle: string) {
     await this.page.getByRole('link', { name: questTitle }).click();
     await this.page.waitForLoadState('networkidle');
   }
@@ -126,15 +163,15 @@ export class QuestPage {
     return this.learningBlockDialog;
   }
 
-  async fillLearningBlockForm(learningBlockDialog, { title } = {}) {
+  async fillLearningBlockForm(learningBlockDialog: Locator, { title }: LearningBlockFormData = {}) {
     if (title !== undefined) await learningBlockDialog.locator('#learningBlockForm_title').fill(title);
   }
 
-  async saveLearningBlock(learningBlockDialog) {
+  async saveLearningBlock(learningBlockDialog: Locator) {
     await this.save(learningBlockDialog);
   }
 
-  async openLearningBlock(blockTitle) {
+  async openLearningBlock(blockTitle: string) {
     await this.page.getByRole('link', { name: blockTitle }).click();
     await this.page.waitForLoadState('networkidle');
   }
@@ -144,12 +181,12 @@ export class QuestPage {
     return this.questionDialog;
   }
 
-  async fillQuestionForm(questionDialog, { text, type } = {}) {
+  async fillQuestionForm(questionDialog: Locator, { text, type }: QuestQuestionFormData = {}) {
     if (text !== undefined) await questionDialog.locator('#questionForm_text').fill(text);
     if (type !== undefined) await this.selectDropdownOption(questionDialog.locator('#questionForm_type'), type);
   }
 
-  async saveQuestion(questionDialog) {
+  async saveQuestion(questionDialog: Locator) {
     await this.save(questionDialog);
   }
 
@@ -159,7 +196,7 @@ export class QuestPage {
   // unreliable, so the last visible .ant-modal is used instead. Some forms (e.g. the
   // learning block dialog) have a second "Find" button for Audio, so `.first()` always
   // targets the image one, which comes first in DOM order.
-  async attachImage(dialog) {
+  async attachImage(dialog: Locator) {
     const findMediaModal = this.page.locator('.ant-modal:visible').last();
     await dialog.getByRole('button', { name: 'search Find' }).first().click();
     await findMediaModal.waitFor({ state: 'visible' });
@@ -179,7 +216,7 @@ export class QuestPage {
   // Unlike a question's image, a learning block's cover image opens a "Crop Image"
   // dialog after "Use" is clicked, which must be confirmed with its own Save before the
   // crop is applied and the image is attached.
-  async attachLearningBlockImage(learningBlockDialog) {
+  async attachLearningBlockImage(learningBlockDialog: Locator) {
     await this.attachImage(learningBlockDialog);
     const cropDialog = this.page.getByRole('dialog', { name: 'Crop Image' });
     await cropDialog.getByRole('button', { name: 'Save' }).click();
@@ -191,11 +228,11 @@ export class QuestPage {
   // The Answers section only swaps its "Please save question..." placeholder for real
   // inputs once the save request actually completes, so callers that need the answer
   // fields must wait on this after the first saveQuestion().
-  async waitForAnswersReady(questionDialog) {
+  async waitForAnswersReady(questionDialog: Locator) {
     await questionDialog.locator('#answers_0_text').waitFor({ state: 'visible' });
   }
 
-  async fillAnswers(questionDialog, answers) {
+  async fillAnswers(questionDialog: Locator, answers: AnswerData[]) {
     for (let i = 0; i < answers.length; i++) {
       const { text, isCorrect } = answers[i];
       if (text !== undefined) await questionDialog.locator(`#answers_${i}_text`).fill(text);
@@ -205,7 +242,7 @@ export class QuestPage {
 
   // Occasionally the first click on Close is swallowed while the dialog is still
   // settling from the preceding save, leaving it open - retry until it actually closes.
-  async closeQuestionDialog(questionDialog) {
+  async closeQuestionDialog(questionDialog: Locator) {
     const closeButton = questionDialog.locator('button').filter({ hasText: 'Close' });
     for (let attempt = 0; attempt < 3; attempt++) {
       await closeButton.click();
@@ -218,11 +255,11 @@ export class QuestPage {
     }
   }
 
-  getRow(text) {
+  getRow(text: string) {
     return this.page.locator('tr', { hasText: text });
   }
 
-  async selectRow(text) {
+  async selectRow(text: string) {
     const row = this.getRow(text);
     await row.locator('input[type="checkbox"]').click();
     return row;
