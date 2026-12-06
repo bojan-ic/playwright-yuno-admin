@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.*", "global-setup.*", "global-teardown.*", "pages", "fixtures", "tests"],
+  "exclude": ["node_modules", "test-results", "playwright-report"]
+}
