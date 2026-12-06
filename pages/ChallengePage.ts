@@ -1,5 +1,55 @@
+import type { Page, Locator } from '@playwright/test';
+import type { AnswerData } from '../utils/types.js';
+
+// Fields of the challenge form. All are optional, so a test can fill only some.
+export interface ChallengeFormData {
+  title?: string;
+  order?: string;
+  category?: string;
+}
+
+export interface LevelFormData {
+  title?: string;
+  slogan?: string;
+  knowledgePoints?: string;
+  selectImage?: boolean;
+}
+
+export interface ChallengeQuestionFormData {
+  text?: string;
+  type?: string;
+  selectImage?: boolean;
+}
+
 export class ChallengePage {
-  constructor(page) {
+  page: Page;
+  createNewButton: Locator;
+  titleInput: Locator;
+  orderInput: Locator;
+  categoryCombobox: Locator;
+  saveButton: Locator;
+  successMessage: Locator;
+  levelsTab: Locator;
+  addLevelButton: Locator;
+  levelDialog: Locator;
+  addQuestionButton: Locator;
+  questionDialog: Locator;
+  questionCreatedMessage: Locator;
+  publishButton: Locator;
+  unpublishButton: Locator;
+  deleteIconButton: Locator;
+  actionsButton: Locator;
+  deleteSelectedMenuItem: Locator;
+  confirmOkButton: Locator;
+  questionPublishedMessage: Locator;
+  questionUnpublishedMessage: Locator;
+  questionsDeletedMessage: Locator;
+  levelPublishedMessage: Locator;
+  levelUnpublishedMessage: Locator;
+  levelDeletedMessage: Locator;
+  noQuestionsToPublishError: Locator;
+
+  constructor(page: Page) {
     this.page = page;
     this.createNewButton = page.getByRole('button', { name: 'Create New' });
     this.titleInput = page.getByLabel('Title');
@@ -43,7 +93,7 @@ export class ChallengePage {
     await this.createNewButton.click();
   }
 
-  async fillChallengeForm({ title, order, category } = {}) {
+  async fillChallengeForm({ title, order, category }: ChallengeFormData = {}) {
     if (title !== undefined) await this.titleInput.fill(title);
     if (order !== undefined) await this.orderInput.fill(order);
     if (category !== undefined) {
@@ -56,7 +106,7 @@ export class ChallengePage {
     await this.saveButton.click();
   }
 
-  async createChallenge({ title, order, category = 'Mythologie' } = {}) {
+  async createChallenge({ title, order, category = 'Mythologie' }: ChallengeFormData = {}) {
     const challenge = {
       title: title ?? `[AUTO] Challenge ${Date.now()}`,
       order: order ?? `${Date.now()}`,
@@ -84,7 +134,7 @@ export class ChallengePage {
   // CoursePage/DuelPage/QuestPage. The "Find" button opens a "Find media" dialog nested
   // inside the enclosing dialog; scoping by role name there is unreliable, so the last
   // visible .ant-modal is used instead.
-  async attachImage(dialog) {
+  async attachImage(dialog: Locator) {
     const findMediaModal = this.page.locator('.ant-modal:visible').last();
     await dialog.getByRole('button', { name: 'search Find' }).click();
     await findMediaModal.waitFor({ state: 'visible' });
@@ -101,7 +151,7 @@ export class ChallengePage {
     }
   }
 
-  async fillLevelForm(levelDialog, { title, slogan, knowledgePoints, selectImage = false } = {}) {
+  async fillLevelForm(levelDialog: Locator, { title, slogan, knowledgePoints, selectImage = false }: LevelFormData = {}) {
     if (title !== undefined) {
       const titleInput = levelDialog.locator('#basic_title');
       await titleInput.waitFor({ state: 'visible' });
@@ -118,11 +168,11 @@ export class ChallengePage {
     }
   }
 
-  async saveLevel(levelDialog) {
+  async saveLevel(levelDialog: Locator) {
     await levelDialog.getByRole('button', { name: 'Save' }).click();
   }
 
-  async openLevel(levelTitle) {
+  async openLevel(levelTitle: string) {
     await this.page.getByRole('link', { name: levelTitle }).click();
     await this.page.waitForLoadState('networkidle');
   }
@@ -136,7 +186,7 @@ export class ChallengePage {
   // twice (a visible virtualized list plus a hidden a11y clone), so clicking an option
   // directly is unreliable. Navigate with the keyboard instead, tracking the highlighted
   // option via aria-activedescendant until it matches the requested type.
-  async selectQuestionType(questionDialog, type) {
+  async selectQuestionType(questionDialog: Locator, type: string) {
     const typeCombobox = questionDialog.getByRole('combobox');
     await typeCombobox.click();
     for (let i = 0; i < 20; i++) {
@@ -148,7 +198,7 @@ export class ChallengePage {
     await this.page.keyboard.press('Enter');
   }
 
-  async fillQuestionForm(questionDialog, { text, type, selectImage = false } = {}) {
+  async fillQuestionForm(questionDialog: Locator, { text, type, selectImage = false }: ChallengeQuestionFormData = {}) {
     if (text !== undefined) await questionDialog.getByLabel('Text').fill(text);
     if (type !== undefined) await this.selectQuestionType(questionDialog, type);
     if (selectImage) {
@@ -156,13 +206,13 @@ export class ChallengePage {
     }
   }
 
-  async saveQuestion(questionDialog) {
+  async saveQuestion(questionDialog: Locator) {
     await questionDialog.getByRole('button', { name: 'Save' }).click();
   }
 
   // The Answers section only renders its inputs after the question's first save,
   // so this must run after an initial saveQuestion() call.
-  async fillAnswers(questionDialog, answers) {
+  async fillAnswers(questionDialog: Locator, answers: AnswerData[]) {
     for (let i = 0; i < answers.length; i++) {
       const { text, isCorrect } = answers[i];
       if (text !== undefined) await questionDialog.locator(`#answers_${i}_text`).fill(text);
@@ -170,11 +220,11 @@ export class ChallengePage {
     }
   }
 
-  async closeQuestionDialog(questionDialog) {
+  async closeQuestionDialog(questionDialog: Locator) {
     await questionDialog.locator('button').filter({ hasText: 'Close' }).click();
   }
 
-  async goToChallenge(challengeTitle) {
+  async goToChallenge(challengeTitle: string) {
     await this.page.getByRole('link', { name: challengeTitle }).click();
     await this.page.waitForLoadState('networkidle');
   }
