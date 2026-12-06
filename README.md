@@ -37,6 +37,7 @@ Starting from zero automation coverage, I built a suite covering approximately 4
     ├── pages/          # Page Object Models
     ├── fixtures/       # Test data setup
     ├── global-setup.js # Auth session management
+    ├── global-teardown.js # Cleanup of leftover [AUTO] duel questions
     └── playwright.config.js
 
 ## Key Implementation Details
@@ -68,6 +69,11 @@ The following behaviors were identified during automation and required special h
 - A course cannot be published without an already-published playlist
 - Duplicate id="basic_title" attributes across multiple forms required dialog scoping in tests
 - Publishing a story requires an audio file and an original image, neither of which is indicated as required in the UI
+
+## Known Limitations
+
+- The global teardown only removes leftover `[AUTO]` duel questions. Challenges, quests, courses, playlists and stories are not cleaned up, because the admin UI has no delete action for them and cleaning them up would require backend access.
+- The suite runs against a shared staging environment and has occasional timeouts, so a full run typically passes 45-46 of 48 tests.
 
 ## AI-Assisted Development
 

@@ -14,6 +14,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   globalSetup: './global-setup.js',
+  globalTeardown: './global-teardown.js',
   testDir: './tests',
   /* Several flows here are inherently slow on staging even with zero contention
    * (e.g. delete/publish requests that wait on backend cleanup) and can run close to

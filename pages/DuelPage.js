@@ -132,4 +132,28 @@ export class DuelPage {
     // backend tail latency (the calling test also marks itself test.slow()).
     await modal.waitFor({ state: 'hidden', timeout: 40000 });
   }
+
+  // Teardown for [AUTO] data: deletes every question on the list whose text carries the
+  // [AUTO] marker, one page of the list per pass (rows are only selectable on the
+  // current page), until none are left. Only meant to run once the whole suite is done
+  // (see global-teardown.js) - deleting by marker mid-run would remove questions that
+  // parallel tests are still using. Returns how many rows it deleted.
+  async deleteAllAutoQuestions({ maxPasses = 20 } = {}) {
+    let deleted = 0;
+    for (let pass = 0; pass < maxPasses; pass++) {
+      await this.goto();
+      // The table renders a "No data" placeholder first and fills in once the request
+      // resolves - after networkidle, so that alone isn't enough to trust the row count.
+      await this.page.locator('tr.ant-table-row').first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
+      const rows = this.page.locator('tr.ant-table-row', { hasText: '[AUTO]' });
+      const count = await rows.count();
+      if (count === 0) break;
+      for (let i = 0; i < count; i++) {
+        await rows.nth(i).locator('input[type="checkbox"]').click();
+      }
+      await this.deleteSelected();
+      deleted += count;
+    }
+    return deleted;
+  }
 }
