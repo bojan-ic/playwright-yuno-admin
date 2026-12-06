@@ -1,7 +1,38 @@
 import { test as base, expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { ChallengePage } from '../pages/ChallengePage.js';
 
-export const test = base.extend({
+
+// Each interface adds to the previous one, the same way the fixtures build on each other.
+interface ExistingChallenge {
+  title: string;
+  order: string;
+  levelDialog: Locator;
+}
+
+// "title" here is the level's title (it overwrites the challenge's title).
+interface ExistingLevel extends ExistingChallenge {
+  slogan: string;
+  knowledgePoints: string;
+}
+
+interface ExistingQuestion extends ExistingLevel {
+  challengeTitle: string;
+  questionDialog: Locator;
+  question: { text: string };
+}
+
+// Declares the fixtures this file adds, so TypeScript knows their names and types.
+interface ChallengeFixtures {
+  challengePage: ChallengePage;
+  existingChallenge: ExistingChallenge;
+  existingLevel: ExistingLevel;
+  existingQuestion: ExistingQuestion;
+  publishedQuestion: ExistingQuestion;
+  publishedLevel: ExistingQuestion;
+}
+
+export const test = base.extend<ChallengeFixtures>({
   challengePage: async ({ page }, use) => {
     await use(new ChallengePage(page));
   },

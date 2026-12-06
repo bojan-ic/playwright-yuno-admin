@@ -1,7 +1,34 @@
 import { test as base, expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { QuestPage } from '../pages/QuestPage.js';
 
-export const test = base.extend({
+
+// Each interface adds to the previous one, the same way the fixtures build on each other.
+interface ExistingQuest {
+  title: string;
+  learningBlockDialog: Locator;
+}
+
+// "title" here is the learning block's title (it overwrites the quest's title).
+interface ExistingLearningBlock extends ExistingQuest {}
+
+interface ExistingQuestion extends ExistingLearningBlock {
+  questTitle: string;
+  questionDialog: Locator;
+  question: { text: string };
+}
+
+// Declares the fixtures this file adds, so TypeScript knows their names and types.
+interface QuestFixtures {
+  questPage: QuestPage;
+  existingQuest: ExistingQuest;
+  existingLearningBlock: ExistingLearningBlock;
+  existingQuestion: ExistingQuestion;
+  publishedQuestion: ExistingQuestion;
+  publishedLearningBlock: ExistingQuestion;
+}
+
+export const test = base.extend<QuestFixtures>({
   questPage: async ({ page }, use) => {
     await use(new QuestPage(page));
   },

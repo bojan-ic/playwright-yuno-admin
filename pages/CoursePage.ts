@@ -332,6 +332,9 @@ export class CoursePage {
         if (attempt === 2) throw error;
       }
     }
+    // Never reached (the last attempt above throws), but TypeScript needs it to know
+    // this method always returns a dialog.
+    throw new Error('The "New story" dialog did not open');
   }
 
   // Call this AFTER attachStoryImage()/attachStoryAudio(), not before - the same class

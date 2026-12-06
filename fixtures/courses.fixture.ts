@@ -1,7 +1,52 @@
 import { test as base, expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { CoursePage } from '../pages/CoursePage.js';
 
-export const test = base.extend({
+
+// Each interface adds to the previous one, the same way the fixtures build on each other.
+interface ExistingCourse {
+  title: string;
+  order: string;
+  playlistDialog: Locator;
+}
+
+// "title" here is the playlist's title (it overwrites the course's title).
+interface ExistingPlaylist extends ExistingCourse {
+  description: string;
+  courseTitle: string;
+}
+
+// "title" here is the story's title (it overwrites the playlist's title).
+interface ExistingStory extends ExistingPlaylist {
+  slogan: string;
+  duration: string;
+  playlistTitle: string;
+}
+
+interface ExistingStoryQuizQuestion extends ExistingStory {
+  storyTitle: string;
+  questionDialog: Locator;
+  question: { text: string };
+}
+
+interface ExistingPlaylistQuizQuestion extends ExistingStory {
+  questionDialog: Locator;
+  question: { text: string };
+}
+
+// Declares the fixtures this file adds, so TypeScript knows their names and types.
+interface CourseFixtures {
+  coursePage: CoursePage;
+  existingCourse: ExistingCourse;
+  existingPlaylist: ExistingPlaylist;
+  existingStory: ExistingStory;
+  existingStoryQuizQuestion: ExistingStoryQuizQuestion;
+  existingPlaylistQuizQuestion: ExistingPlaylistQuizQuestion;
+  publishedPlaylistQuizQuestion: ExistingPlaylistQuizQuestion;
+  publishedPlaylist: ExistingPlaylistQuizQuestion;
+}
+
+export const test = base.extend<CourseFixtures>({
   coursePage: async ({ page }, use) => {
     await use(new CoursePage(page));
   },

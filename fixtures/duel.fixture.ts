@@ -1,7 +1,18 @@
 import { test as base, expect } from '@playwright/test';
 import { DuelPage } from '../pages/DuelPage.js';
 
-export const test = base.extend({
+
+interface ExistingDuelQuestion {
+  question: { text: string };
+}
+
+// Declares the fixtures this file adds, so TypeScript knows their names and types.
+interface DuelFixtures {
+  duelPage: DuelPage;
+  existingDuelQuestion: ExistingDuelQuestion;
+}
+
+export const test = base.extend<DuelFixtures>({
   duelPage: async ({ page }, use) => {
     await use(new DuelPage(page));
   },
