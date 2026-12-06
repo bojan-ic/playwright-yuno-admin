@@ -1,4 +1,3 @@
-// @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -6,15 +5,14 @@ import { defineConfig, devices } from '@playwright/test';
  * https://github.com/motdotla/dotenv
  */
  import dotenv from 'dotenv';
- import path from 'path';
  dotenv.config({ path: new URL('.env', import.meta.url).pathname });
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
-  globalSetup: './global-setup.js',
-  globalTeardown: './global-teardown.js',
+  globalSetup: './global-setup.ts',
+  globalTeardown: './global-teardown.ts',
   testDir: './tests',
   /* Several flows here are inherently slow on staging even with zero contention
    * (e.g. delete/publish requests that wait on backend cleanup) and can run close to

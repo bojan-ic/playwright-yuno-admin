@@ -19,7 +19,9 @@ async function globalTeardown() {
     const deleted = await new DuelPage(page).deleteAllAutoQuestions();
     console.log(`[teardown] deleted ${deleted} [AUTO] duel question(s)`);
   } catch (error) {
-    console.warn(`[teardown] could not delete [AUTO] duel questions: ${error.message}`);
+    // In TypeScript a caught error is "unknown", so we check it is a real Error first.
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`[teardown] could not delete [AUTO] duel questions: ${message}`);
   } finally {
     await browser.close();
   }

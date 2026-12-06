@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { LoginPage } from './pages/LoginPage.js';
 import dotenv from 'dotenv';
+import { getRequiredEnv } from './utils/env.js';
 
 dotenv.config({ path: new URL('.env', import.meta.url).pathname });
 
@@ -11,7 +12,7 @@ async function globalSetup() {
 
   const loginPage = new LoginPage(page);
   await loginPage.goto();
-  await loginPage.login(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
+  await loginPage.login(getRequiredEnv('ADMIN_EMAIL'), getRequiredEnv('ADMIN_PASSWORD'));
 
   await page.waitForURL('**/de/all/**', { timeout: 10000 });
   await context.storageState({ path: 'playwright/.auth/user.json' });
