@@ -19,6 +19,8 @@ jobs:
       run: npm ci
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
+    - name: Type check
+      run: npx tsc --noEmit
     - name: Run Playwright tests
       run: npx playwright test
       env:

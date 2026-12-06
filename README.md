@@ -10,7 +10,7 @@ Starting from zero automation coverage, I built a suite covering approximately 4
 
 ## Tech Stack
 
-- Playwright (JavaScript)
+- Playwright (TypeScript)
 - GitHub Actions for CI
 - Page Object Model pattern
 - Custom fixtures for test data setup
@@ -36,9 +36,11 @@ Starting from zero automation coverage, I built a suite covering approximately 4
     │   └── quests/
     ├── pages/          # Page Object Models
     ├── fixtures/       # Test data setup
-    ├── global-setup.js # Auth session management
-    ├── global-teardown.js # Cleanup of leftover [AUTO] duel questions
-    └── playwright.config.js
+    ├── global-setup.ts # Auth session management
+    ├── global-teardown.ts # Cleanup of leftover [AUTO] duel questions
+    ├── utils/          # Small helpers (env check, shared types)
+    ├── tsconfig.json   # TypeScript settings (type check only, no build)
+    └── playwright.config.ts
 
 ## Key Implementation Details
 
@@ -86,6 +88,7 @@ Most of the suite was implemented hands-on, with Claude used as a coding assista
     npm install
     npx playwright install
     npx playwright test
+    npm run typecheck   # optional: TypeScript type check, does not run tests
 
 Copy `.env.example` to `.env` and fill in the staging credentials:
 

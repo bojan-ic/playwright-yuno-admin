@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:courses": "playwright test tests/auth/courses-overview.spec.js --reporter=list",
+    "test:courses": "playwright test tests/auth/courses-overview.spec.ts --reporter=list",
     "test:ui": "playwright test --ui",
-  "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
