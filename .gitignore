@@ -11,3 +11,6 @@ node_modules/
 # API discovery (raw recordings must never be committed)
 discovery/
 *.har
+
+# Personal Claude Code instructions
+CLAUDE.local.md
